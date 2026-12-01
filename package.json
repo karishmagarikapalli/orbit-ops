@@ -1,0 +1,9 @@
+{
+  "name": "orbit-ops",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A finite space-mission scheduling puzzle with an exact explainable solver.",
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test", "start": "node server.js" }
+}

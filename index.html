@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101924">
+  <meta name="description" content="Take mission control. A finite space scheduling puzzle with an exact optimizer and explainable tradeoffs.">
+  <title>Orbit Ops — Mission control is yours.</title>
+  <link rel="icon" href="./orbit.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#planner">Skip to mission planner</a>
+  <header class="masthead">
+    <a class="brand" href="./" aria-label="Orbit Ops home"><svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="11"/><ellipse cx="21" cy="21" rx="22" ry="7" transform="rotate(-35 21 21)"/><circle class="sat" cx="33" cy="9" r="3"/></svg><span>ORBIT<span class="brand-light">OPS</span></span></a>
+    <div class="system-status"><i></i> FLIGHT SYSTEMS ONLINE <span class="divider">/</span> <span>SIMULATION 01</span></div>
+    <button class="text-button" id="rules-open" aria-expanded="false" aria-controls="rules">Flight manual <span aria-hidden="true">↗</span></button>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="hero-copy"><p class="eyebrow"><span class="tiny-line"></span> A MISSION PLANNING PUZZLE</p><h1>Small windows.<br>Big discoveries<span>.</span></h1><p class="intro">One satellite. Eight time slots. Every decision counts.<br>Build a flight plan that makes the most of what you have.</p><div class="hero-meta"><span>01 — PLAN</span><span>02 — BALANCE</span><span>03 — DISCOVER</span></div></div>
+      <div class="orbital-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="planet"></div><div class="satellite"><span></span><b>✦</b><span></span></div><div class="art-label label-one">OO-01<br><strong>LOW FICTIONAL ORBIT</strong></div><div class="art-label label-two">● SIGNAL ACQUIRED<br><strong>MISSION CONTROL / YOU</strong></div><div class="crosshair">+</div></div>
+    </section>
+    <section id="rules" class="manual" hidden>
+      <h2>Your flight manual</h2><p>Choose a mission, choose its start slot, then schedule it. One shared antenna means missions cannot overlap. Every mission runs once, consumes energy at its start, and changes recorded data at its end. Observations add data; downlinks require and remove the stated amount. Keep the recorder between zero and capacity after every completion.</p><p>Only listed start windows are allowed. Completed missions earn the displayed points, including downlinks. Data left onboard still counts; there is no final-empty requirement. An invalid plan earns zero until repaired. Idle slots are allowed. The exact solver searches this finite model only: highest points, then lowest energy, then a deterministic schedule-key tie break.</p><p>Use mission buttons and slot buttons, or the start-slot dropdown. No dragging, timer, real orbital science, or hidden bonuses. Your plan stays in this browser when local storage is available.</p>
+    </section>
+    <section class="workspace" id="planner" aria-label="Mission planning workspace">
+      <div class="workspace-heading"><div><p class="eyebrow">YOUR SHIFT STARTS HERE</p><h2>Flight planning desk</h2></div><div class="scenario-control"><label for="scenario">Scenario</label><select id="scenario"><option value="balanced">01 / Open horizon</option><option value="power">02 / Power squeeze</option><option value="storage">03 / Recorder crunch</option></select><button id="remix" class="icon-button" title="Remix mission values" aria-label="Remix mission values">↻</button></div></div>
+      <div class="resource-strip">
+        <div class="resource"><span class="resource-icon">ϟ</span><div><span class="metric-label">ENERGY COMMITTED</span><strong id="energy-count"></strong></div><div class="meter"><span id="energy-bar"></span></div></div>
+        <div class="resource"><span class="resource-icon">▤</span><div><span class="metric-label">PEAK RECORDER USE</span><strong id="storage-count"></strong></div><div class="meter blue"><span id="storage-bar"></span></div></div>
+        <div class="resource horizon"><span class="resource-icon">◷</span><div><span class="metric-label">PLANNING HORIZON</span><strong>8 <small>discrete slots</small></strong></div><span id="seed-label" class="seed"></span></div>
+      </div>
+      <div class="desk-grid">
+        <section class="mission-panel panel" aria-labelledby="queue-heading"><div class="panel-heading"><h3 id="queue-heading">Mission queue <span id="queue-count">07</span></h3><span class="micro">SELECT TO ASSIGN</span></div><div id="mission-list" class="mission-list"></div><div class="queue-legend"><span><i class="dot observation"></i> Observation</span><span><i class="dot downlink"></i> Downlink</span></div></section>
+        <div class="plan-column">
+          <section class="timeline-panel panel" aria-labelledby="timeline-heading"><div class="panel-heading"><h3 id="timeline-heading">Your flight plan</h3><div class="plan-actions"><button id="undo" class="text-button">Undo</button><button id="clear" class="text-button">Clear</button></div></div>
+            <div class="timeline-caption"><span><i class="live-dot"></i> <span id="plan-state">AWAITING ASSIGNMENTS</span></span><span>START → END</span></div>
+            <div id="timeline" class="timeline" aria-label="Eight schedule slots"></div>
+            <form id="assignment-form" class="assignment-form"><div><label for="start-slot" id="selection-label">Select a mission to begin</label><p id="selection-detail">Available start windows will light up above.</p></div><div class="assign-controls"><select id="start-slot" aria-label="Mission start slot" disabled></select><button class="primary-button" id="assign" disabled>Schedule <span aria-hidden="true">↗</span></button></div></form>
+            <div id="validation" class="validation" role="status" aria-live="polite"></div>
+          </section>
+          <section class="analysis-panel panel" aria-labelledby="analysis-heading"><div class="panel-heading"><h3 id="analysis-heading">The decision room</h3><span class="micro">REAL CONSTRAINTS. NO GUESSWORK.</span></div><div class="score-grid"><div class="score-block player-score"><span>YOUR PLAN</span><strong id="player-score">0</strong><small id="player-caption">science points</small></div><div class="score-block"><span>GREEDY BASELINE</span><strong id="greedy-score"></strong><button id="load-greedy" class="text-button">Try this plan ↗</button></div><div class="score-block optimal-score"><span>EXACT BEST</span><strong id="optimal-score"></strong><button id="load-optimal" class="text-button">Reveal best plan ↗</button></div></div><div class="comparison"><div class="comparison-track"><span id="comparison-bar"></span></div><p id="comparison-copy"></p></div><details class="solver-details"><summary>What's behind the numbers?</summary><p id="solver-explanation"></p><p>Greedy picks the feasible mission with the most points per energy unit at each free slot (zero energy uses a divisor of 1). It does not look ahead. Exact search also explores waiting and every feasible mission order. Neither comparison is a prediction about real spacecraft.</p></details></section>
+        </div>
+      </div>
+    </section>
+    <section class="closing-note"><span class="note-symbol">✳</span><div><h2>The best move isn't always the obvious one.</h2><p>Leave room for a downlink. Wait for a better window. See what changes.</p></div><span class="micro">A LITTLE STRATEGY.<br>A LOT OF SPACE.</span></section>
+  </main>
+  <footer><span>ORBIT OPS <span class="footer-divider">/</span> BUILT FOR THE CURIOUS</span><span>A fictional, finite scheduling model. Entirely in your browser.</span><a href="#planner">Back to control ↑</a></footer>
+</body>
+</html>
